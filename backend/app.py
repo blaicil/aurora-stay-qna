@@ -1,7 +1,5 @@
 
 # Import necessary libraries
-import os
-
 from flask import Flask, request, jsonify
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import FAISS
@@ -81,18 +79,11 @@ def relevant_chunks():
     """
 
     # Get JSON data from request body
-    data = request.get_json(silent=True)
-    if not data or "query" not in data:
-        return jsonify({"error": "A JSON body with a 'query' field is required."}), 400
+    data = request.get_json()
 
     # Extract parameters
     query = data["query"]
     k = data.get("k", 2)
-
-    if not isinstance(query, str) or not query.strip():
-        return jsonify({"error": "query must be a non-empty string."}), 400
-    if not isinstance(k, int) or isinstance(k, bool) or not 1 <= k <= 10:
-        return jsonify({"error": "k must be an integer between 1 and 10."}), 400
 
     # Retrieve relevant chunks
     chunks = retrieve(
@@ -133,9 +124,7 @@ def answer_with_relevant_chunks():
     """
 
     # Get JSON data from request body
-    data = request.get_json(silent=True)
-    if not data or "query" not in data:
-        return jsonify({"error": "A JSON body with a 'query' field is required."}), 400
+    data = request.get_json()
 
     # Extract parameters
     query = data["query"]
@@ -144,17 +133,6 @@ def answer_with_relevant_chunks():
     temperature = data.get("temperature", 0.0)
     top_p = data.get("top_p", 1.0)
     max_tokens = data.get("max_tokens", 512)
-
-    if not isinstance(query, str) or not query.strip():
-        return jsonify({"error": "query must be a non-empty string."}), 400
-    if not isinstance(k, int) or isinstance(k, bool) or not 1 <= k <= 10:
-        return jsonify({"error": "k must be an integer between 1 and 10."}), 400
-    if not isinstance(temperature, (int, float)) or not 0 <= temperature <= 2:
-        return jsonify({"error": "temperature must be between 0 and 2."}), 400
-    if not isinstance(top_p, (int, float)) or not 0 <= top_p <= 1:
-        return jsonify({"error": "top_p must be between 0 and 1."}), 400
-    if not isinstance(max_tokens, int) or isinstance(max_tokens, bool) or not 1 <= max_tokens <= 4096:
-        return jsonify({"error": "max_tokens must be an integer between 1 and 4096."}), 400
 
     # Run the complete RAG pipeline
     answer, chunks = rag(
@@ -203,9 +181,7 @@ def answer():
     """
 
     # Get JSON data from request body
-    data = request.get_json(silent=True)
-    if not data or "query" not in data:
-        return jsonify({"error": "A JSON body with a 'query' field is required."}), 400
+    data = request.get_json()
 
     # Extract parameters
     query = data["query"]
@@ -214,17 +190,6 @@ def answer():
     temperature = data.get("temperature", 0.0)
     top_p = data.get("top_p", 1.0)
     max_tokens = data.get("max_tokens", 512)
-
-    if not isinstance(query, str) or not query.strip():
-        return jsonify({"error": "query must be a non-empty string."}), 400
-    if not isinstance(k, int) or isinstance(k, bool) or not 1 <= k <= 10:
-        return jsonify({"error": "k must be an integer between 1 and 10."}), 400
-    if not isinstance(temperature, (int, float)) or not 0 <= temperature <= 2:
-        return jsonify({"error": "temperature must be between 0 and 2."}), 400
-    if not isinstance(top_p, (int, float)) or not 0 <= top_p <= 1:
-        return jsonify({"error": "top_p must be between 0 and 1."}), 400
-    if not isinstance(max_tokens, int) or isinstance(max_tokens, bool) or not 1 <= max_tokens <= 4096:
-        return jsonify({"error": "max_tokens must be an integer between 1 and 4096."}), 400
 
     # Run the complete RAG pipeline
     generated_answer, _ = rag(
@@ -248,4 +213,4 @@ def answer():
 # ---------------------------------------------------------
 
 if __name__ == "__main__":
-    rag_api.run(host="0.0.0.0", port=int(os.getenv("PORT", "7860")), debug=True)
+    rag_api.run(debug=True)
