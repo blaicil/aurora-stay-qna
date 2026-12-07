@@ -1,14 +1,13 @@
 
 import streamlit as st
 import requests
-import os
 
 
 # ---------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------
 
-BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:7860").rstrip("/")
+BACKEND_URL = "http://localhost:7860"
 
 
 # ---------------------------------------------------------
@@ -115,8 +114,7 @@ if st.button("Submit", type="primary"):
             with st.spinner("Thinking…"):
                 response = requests.post(
                     f"{BACKEND_URL}{endpoint}",
-                    json=payload,
-                    timeout=30
+                    json=payload
                 )
 
             if response.status_code == 200:
