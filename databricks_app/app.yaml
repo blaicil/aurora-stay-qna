@@ -1,0 +1,33 @@
+# Databricks App definition for the Aurora Stays policy assistant.
+# Resources referenced by `valueFrom` are added to the app in the UI (or bundle):
+#   - sql-warehouse     -> SQL warehouse used to write chat logs  (permission: CAN USE)
+#   - serving-endpoint  -> chat LLM endpoint                       (permission: CAN QUERY)
+# Change the plain values below to match your catalog/schema names.
+
+command: ["streamlit", "run", "app.py"]
+
+env:
+  - name: SQL_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: LLM_ENDPOINT
+    valueFrom: serving-endpoint
+
+  - name: VS_INDEX_NAME
+    value: "main.aurora_stay.policy_chunks_index"
+  - name: VS_QUERY_TYPE
+    value: "HYBRID"
+
+  - name: CHAT_LOG_TABLE
+    value: "main.aurora_stay.chat_logs"
+  - name: FEEDBACK_TABLE
+    value: "main.aurora_stay.chat_feedback"
+  - name: ENABLE_DELTA_LOGGING
+    value: "true"
+
+  - name: ENABLE_MLFLOW_TRACING
+    value: "true"
+  - name: MLFLOW_EXPERIMENT_NAME
+    value: "/Shared/aurora-stay-rag"
+
+  - name: APP_VERSION
+    value: "databricks-v1"
